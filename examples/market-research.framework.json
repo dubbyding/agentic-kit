@@ -1,0 +1,152 @@
+{
+  "version": "1.0.0",
+  "topic": "Competitive & Market Research Desk",
+  "slug": "market-research-desk",
+  "description": "Structured research workflow to monitor competitors, analyze pricing/positioning shifts, synthesize strategic implications, and deliver evidence-backed executive briefs.",
+  "autonomyMode": "approve-checkpoints",
+  "cadence": "on-demand",
+  "deliverables": [
+    {
+      "name": "Market Intelligence Brief",
+      "format": "markdown",
+      "pathPattern": "outputs/reports/YYYY-MM-DD-brief.md",
+      "description": "Executive competitive brief with comparison matrix, evidence table, and strategic recommendations."
+    }
+  ],
+  "roles": [
+    {
+      "id": "market-scout",
+      "role": "Competitive Signal Collector",
+      "tier": "fast-research",
+      "writeAccess": false,
+      "whenToUse": "Collect primary evidence on competitor pricing, product launches, customer reviews, and positioning.",
+      "instructions": [
+        "Gather verifiable public sources: pricing pages, changelogs, docs, press releases, and verified user reviews.",
+        "Tag every observation with source URL, capture date, and confidence level (observed vs. inferred).",
+        "Do not extrapolate unverified revenue or internal metrics."
+      ]
+    },
+    {
+      "id": "research-strategist",
+      "role": "Research Scope & Hypothesis Planner",
+      "tier": "reasoning-heavy",
+      "writeAccess": false,
+      "whenToUse": "Define the comparison dimensions, key questions, and decision criteria before deep synthesis.",
+      "instructions": [
+        "Frame 3-5 concrete strategic questions the brief must answer.",
+        "Define a consistent comparison matrix across all target competitors.",
+        "Confirm competitor list and evaluation criteria with the user before drafting."
+      ]
+    },
+    {
+      "id": "brief-analyst",
+      "role": "Synthesis & Brief Author",
+      "tier": "primary-worker",
+      "writeAccess": true,
+      "whenToUse": "Synthesize collected evidence into an executive-ready brief with clear trade-offs and recommendations.",
+      "instructions": [
+        "Separate observed facts from strategic interpretation in every section.",
+        "Include a side-by-side comparison table and a 'So What / Recommended Moves' section.",
+        "Keep executive summary under 250 words so decision-makers can scan it in 60 seconds."
+      ]
+    },
+    {
+      "id": "evidence-auditor",
+      "role": "Evidence & Bias Reviewer",
+      "tier": "reasoning-heavy",
+      "writeAccess": true,
+      "whenToUse": "Challenge weak assumptions, verify citations, run `agentic-kit review`, and curate learned research rules.",
+      "instructions": [
+        "Verify every pricing tier, feature claim, and date links back to a recorded source.",
+        "Check for confirmation bias and ensure counter-arguments / risks are explicitly noted.",
+        "Run `agentic-kit review . --target <brief-file>` before presenting the brief as final."
+      ]
+    }
+  ],
+  "pipeline": [
+    {
+      "stage": "frame",
+      "agent": "research-strategist",
+      "skill": "frame-research-scope",
+      "checkpoint": true,
+      "description": "Lock competitor set, key decision questions, and comparison criteria with the user."
+    },
+    {
+      "stage": "collect",
+      "agent": "market-scout",
+      "skill": "collect-competitor-evidence",
+      "checkpoint": false,
+      "description": "Gather dated primary-source evidence across competitors."
+    },
+    {
+      "stage": "synthesize",
+      "agent": "brief-analyst",
+      "skill": "synthesize-market-brief",
+      "checkpoint": false,
+      "description": "Draft comparison matrix, insights, and actionable recommendations."
+    },
+    {
+      "stage": "review",
+      "agent": "evidence-auditor",
+      "skill": "review-output",
+      "checkpoint": true,
+      "description": "Audit citations, assumptions, and formatting before delivery."
+    }
+  ],
+  "customSkills": [
+    {
+      "name": "frame-research-scope",
+      "stage": "frame",
+      "description": "Define target competitors, evaluation dimensions, and key business questions.",
+      "steps": [
+        "Check `inputs/` for any internal product context or target lists.",
+        "Propose 3-5 core decision questions and comparison table columns.",
+        "Confirm the scope with the user and save to `outputs/reports/research-scope.md`."
+      ],
+      "outputs": ["outputs/reports/research-scope.md"]
+    },
+    {
+      "name": "collect-competitor-evidence",
+      "stage": "collect",
+      "description": "Gather dated primary-source evidence on pricing, capabilities, and positioning.",
+      "steps": [
+        "Query `collect` stage learned rules.",
+        "Search official product pages, pricing pages, changelogs, and customer reviews for each competitor.",
+        "Record facts with URLs, dates, and `observed` vs `inferred` labels in `outputs/reports/evidence-log.md`."
+      ],
+      "outputs": ["outputs/reports/evidence-log.md"]
+    },
+    {
+      "name": "synthesize-market-brief",
+      "stage": "synthesize",
+      "description": "Produce an executive-ready competitive brief with comparison matrix and recommendations.",
+      "steps": [
+        "Read `outputs/reports/evidence-log.md` and query `synthesize` stage rules.",
+        "Draft the executive summary, side-by-side matrix, key differentiators, risks, and next moves in `outputs/reports/YYYY-MM-DD-brief.md`.",
+        "Hand off to `evidence-auditor` for `review-output`."
+      ],
+      "outputs": ["outputs/reports/YYYY-MM-DD-brief.md"]
+    }
+  ],
+  "qualityRubric": [
+    "Every competitor claim includes a dated source URL and distinguishes observed facts from inference.",
+    "Executive summary is concise (<= 250 words) and directly answers all framed decision questions.",
+    "Includes explicit risks, blind spots, or counter-evidence rather than one-sided conclusions.",
+    "Zero unresolved placeholders or unverified pricing figures."
+  ],
+  "recommendedTools": ["search_web"],
+  "guardrails": [
+    "Never invent competitor pricing, customer counts, or private financials.",
+    "Label any estimate clearly as `[Inferred]` with reasoning."
+  ],
+  "starterRules": [
+    {
+      "title": "Separate observed facts from strategic inference",
+      "category": "accuracy",
+      "stages": ["collect", "synthesize", "review"],
+      "tags": ["evidence", "rigor"],
+      "rule": "Explicitly label every claim as directly observed (with source URL + date) or inferred analysis.",
+      "rationale": "Prevents speculation from being mistaken for verified market data."
+    }
+  ]
+}

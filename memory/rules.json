@@ -1,0 +1,57 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "GR-001",
+      "title": "Research the topic via AI web search before interviewing",
+      "category": "process",
+      "stages": ["create-framework"],
+      "tags": ["research", "onboarding"],
+      "scope": "**/*",
+      "rule": "Before asking the user custom framework questions, run live web searches on their topic to learn proven workflows, pitfalls, and quality criteria, and save findings to .agentic-kit/context/RESEARCH_BRIEF.md.",
+      "rationale": "Research-backed questions are specific, insightful, and avoid generic boilerplate.",
+      "status": "active",
+      "appliedCount": 0,
+      "createdAt": "2026-11-30T00:00:00.000Z"
+    },
+    {
+      "id": "GR-002",
+      "title": "Keep generated frameworks simple and focused",
+      "category": "architecture",
+      "stages": ["create-framework", "scaffold"],
+      "tags": ["simplicity", "design"],
+      "scope": "**/*",
+      "rule": "Default to 3-5 specialist roles and 2-4 custom skills written in plain English; never invent unnecessary stages or complex bureaucracy.",
+      "rationale": "Simple frameworks are easier for users to understand, run, and refine.",
+      "status": "active",
+      "appliedCount": 0,
+      "createdAt": "2026-11-30T00:00:00.000Z"
+    },
+    {
+      "id": "GR-003",
+      "title": "Pass the Quality Gate before finalizing deliverables",
+      "category": "quality",
+      "stages": ["review"],
+      "tags": ["quality-gate", "verification"],
+      "scope": "**/*",
+      "rule": "Run `agentic-kit review` and audit deliverables against the workspace qualityRubric and active Learned Rules before marking any output complete or publishable.",
+      "rationale": "Catches placeholders, leaked secrets, weak evidence, and rule drift before user handoff.",
+      "status": "active",
+      "appliedCount": 0,
+      "createdAt": "2026-11-30T00:00:00.000Z"
+    },
+    {
+      "id": "GR-004",
+      "title": "Require explicit user approval before persisting learned rules",
+      "category": "learning",
+      "stages": ["learn"],
+      "tags": ["memory", "approval"],
+      "scope": "**/*",
+      "rule": "Whenever distilling durable rules from user feedback, present the proposed rule text and metadata clearly and wait for explicit user confirmation before running `agentic-kit memory add`.",
+      "rationale": "Keeps long-term agent memory accurate, intentional, and human-governed.",
+      "status": "active",
+      "appliedCount": 0,
+      "createdAt": "2026-11-30T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .agentic-kit/hooks/claude-session-start.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

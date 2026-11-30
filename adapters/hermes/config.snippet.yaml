@@ -1,0 +1,9 @@
+# Merge into ~/.hermes/config.yaml if desired
+skills:
+  paths:
+    - ~/.hermes/skills
+    - .agents/skills
+
+agentic_kit:
+  agents_file: .agentic-kit/agents/hermes-agents.yaml
+  require_quality_gate: true

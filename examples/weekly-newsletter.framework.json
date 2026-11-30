@@ -1,0 +1,163 @@
+{
+  "version": "1.0.0",
+  "topic": "Weekly AI Engineering Newsletter",
+  "slug": "weekly-ai-newsletter",
+  "description": "End-to-end editorial pipeline to scout weekly AI engineering developments, pick a practical angle, draft a concise newsletter issue, and verify links and tone before publishing.",
+  "autonomyMode": "approve-checkpoints",
+  "cadence": "weekly",
+  "deliverables": [
+    {
+      "name": "Weekly Newsletter Issue",
+      "format": "markdown",
+      "pathPattern": "outputs/issues/YYYY-MM-DD.md",
+      "description": "Publish-ready newsletter issue (~1,100 words, 5-7 min read) with verified source links."
+    }
+  ],
+  "roles": [
+    {
+      "id": "trend-scout",
+      "role": "Signal & Link Scout",
+      "tier": "fast-research",
+      "writeAccess": false,
+      "whenToUse": "Gather primary sources, release notes, benchmarks, and practitioner discussions from the past 7 days.",
+      "instructions": [
+        "Search primary announcements, engineering blogs, and release notes from the past week.",
+        "Discard hype posts without concrete technical substance or verifiable links.",
+        "Return a structured shortlist of 6-8 candidate stories with exact URLs and 2-line summaries."
+      ]
+    },
+    {
+      "id": "editorial-strategist",
+      "role": "Editorial Angle Strategist",
+      "tier": "reasoning-heavy",
+      "writeAccess": false,
+      "whenToUse": "Select the lead theme, cut weak items, and produce a crisp issue outline before drafting.",
+      "instructions": [
+        "Pick 1 lead deep-dive and 3-4 quick hits that reinforce a clear weekly theme.",
+        "Define the practical 'why builders should care' takeaway for each section.",
+        "Pause for user approval on the outline before drafting begins."
+      ]
+    },
+    {
+      "id": "newsletter-writer",
+      "role": "Newsletter Writer",
+      "tier": "primary-worker",
+      "writeAccess": true,
+      "whenToUse": "Draft the full newsletter issue in a sharp, practitioner-first voice.",
+      "instructions": [
+        "Follow the approved outline and keep total reading time between 5 and 7 minutes (~1,000-1,300 words).",
+        "Open every section with the practical takeaway before diving into technical details.",
+        "Embed verified primary URLs inline; never leave placeholder brackets or TODO markers."
+      ]
+    },
+    {
+      "id": "editorial-reviewer",
+      "role": "Editorial & Fact Reviewer",
+      "tier": "reasoning-heavy",
+      "writeAccess": true,
+      "whenToUse": "Audit drafts against the editorial quality rubric, verify factual claims/links, and capture user feedback rules.",
+      "instructions": [
+        "Run `agentic-kit review . --target <issue-file>` and inspect the full draft against every rubric criterion.",
+        "Flag unverified numbers, hype cliches, broken links, or tone drift.",
+        "When the user gives editorial feedback, fix the draft and propose durable rules for explicit approval."
+      ]
+    }
+  ],
+  "pipeline": [
+    {
+      "stage": "discover",
+      "agent": "trend-scout",
+      "skill": "scout-weekly-signals",
+      "checkpoint": false,
+      "description": "Collect and verify primary technical news and releases from the past 7 days."
+    },
+    {
+      "stage": "outline",
+      "agent": "editorial-strategist",
+      "skill": "plan-issue-angle",
+      "checkpoint": true,
+      "description": "Curate top stories into a themed issue outline and confirm angle with the user."
+    },
+    {
+      "stage": "draft",
+      "agent": "newsletter-writer",
+      "skill": "draft-newsletter-issue",
+      "checkpoint": false,
+      "description": "Write the complete markdown issue following active style and structure rules."
+    },
+    {
+      "stage": "review",
+      "agent": "editorial-reviewer",
+      "skill": "review-output",
+      "checkpoint": true,
+      "description": "Pass automated quality gate and editorial rubric audit before publishing."
+    }
+  ],
+  "customSkills": [
+    {
+      "name": "scout-weekly-signals",
+      "stage": "discover",
+      "description": "Research the past 7 days of primary AI engineering releases, papers, and practitioner writeups.",
+      "steps": [
+        "Query active memory for `discover` stage rules (`agentic-kit memory query . --stage discover`).",
+        "Run targeted web searches for new engineering blog posts, major open-source releases, and benchmarks from the past 7 days.",
+        "Verify every candidate has a primary source URL (not just a social repost).",
+        "Save candidate notes to `outputs/issues/research-notes.md`."
+      ],
+      "outputs": ["outputs/issues/research-notes.md"]
+    },
+    {
+      "name": "plan-issue-angle",
+      "stage": "outline",
+      "description": "Synthesize scouted links into a focused newsletter outline with a clear lead thesis.",
+      "steps": [
+        "Read `outputs/issues/research-notes.md` and check `outline` learned rules.",
+        "Choose 1 lead story (deep dive) + 3-4 concise quick hits.",
+        "Write a 1-sentence 'why it matters to practitioners' hook for every item.",
+        "Present the outline to the user and wait for confirmation before drafting."
+      ],
+      "outputs": ["outputs/issues/current-outline.md"]
+    },
+    {
+      "name": "draft-newsletter-issue",
+      "stage": "draft",
+      "description": "Write the publish-ready newsletter issue in markdown from the approved outline.",
+      "steps": [
+        "Query `draft` stage learned rules (`agentic-kit memory query . --stage draft`).",
+        "Write the issue to `outputs/issues/YYYY-MM-DD.md` using crisp headers, scannable bullets, and concrete takeaways.",
+        "Include a short closing 'Tool or Pattern of the Week' section.",
+        "Hand off the file path to `editorial-reviewer` for `review-output`."
+      ],
+      "outputs": ["outputs/issues/YYYY-MM-DD.md"]
+    }
+  ],
+  "qualityRubric": [
+    "Every claim, metric, or release detail links to a primary source URL checked during discovery.",
+    "Total length stays between 900 and 1,400 words (5-7 minute read).",
+    "Each section leads with practical builder impact rather than marketing fluff.",
+    "Zero unresolved placeholders (TODO, TBD, [INSERT]) or unverified numbers."
+  ],
+  "recommendedTools": ["search_web"],
+  "guardrails": [
+    "Never publish or send an issue without explicit user approval.",
+    "Never fabricate quotes, benchmark numbers, or URLs."
+  ],
+  "starterRules": [
+    {
+      "title": "Lead every section with practitioner takeaway",
+      "category": "style",
+      "stages": ["outline", "draft"],
+      "tags": ["structure", "tone"],
+      "rule": "Open each newsletter section with 1-2 sentences explaining why a working engineer should care before summarizing details.",
+      "rationale": "Keeps issues actionable and avoids dry news summaries."
+    },
+    {
+      "title": "Cite primary engineering sources only",
+      "category": "accuracy",
+      "stages": ["discover", "draft", "review"],
+      "tags": ["citations", "links"],
+      "rule": "Link directly to official release notes, papers, or engineering blogs rather than secondary commentary threads.",
+      "rationale": "Prevents broken chains of hearsay and improves reader trust."
+    }
+  ]
+}

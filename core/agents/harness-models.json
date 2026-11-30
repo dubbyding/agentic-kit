@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "description": "Default capability-tier to model mappings across supported harnesses. Override per workspace in .agentic-kit/agents.manifest.json via `agentic-kit agents set-model`.",
+  "tiers": {
+    "reasoning-heavy": "Deep reasoning, strategy/outlining, quality rubric auditing, and rule distillation.",
+    "primary-worker": "Primary deliverable creation, synthesis, and structured writing/execution.",
+    "fast-research": "Low-latency topic scouting, file reading, web lookups, and memory querying.",
+    "fast-worker": "Fast fact checking, format validation, and mechanical verification."
+  },
+  "harnesses": {
+    "antigravity": {
+      "label": "Antigravity (invoke_subagent Model tiers)",
+      "supportedModels": ["pro", "inherit", "flash", "flash_lite"],
+      "tierDefaults": {
+        "reasoning-heavy": "pro",
+        "primary-worker": "inherit",
+        "fast-research": "flash",
+        "fast-worker": "flash"
+      }
+    },
+    "claude": {
+      "label": "Claude Code (.claude/agents/*.md model aliases)",
+      "supportedModels": ["opus", "sonnet", "haiku", "inherit"],
+      "tierDefaults": {
+        "reasoning-heavy": "opus",
+        "primary-worker": "sonnet",
+        "fast-research": "haiku",
+        "fast-worker": "sonnet"
+      }
+    },
+    "codex": {
+      "label": "OpenAI Codex CLI (.codex/config.toml profiles)",
+      "supportedModels": ["gpt-5.3-codex", "gpt-5.2-codex", "gpt-5.1-codex-mini", "inherit"],
+      "tierDefaults": {
+        "reasoning-heavy": { "model": "inherit", "reasoningEffort": "high" },
+        "primary-worker": { "model": "inherit", "reasoningEffort": "medium" },
+        "fast-research": { "model": "inherit", "reasoningEffort": "low" },
+        "fast-worker": { "model": "inherit", "reasoningEffort": "low" }
+      }
+    },
+    "openclaw": {
+      "label": "OpenClaw (connected provider/model routing aliases)",
+      "supportedModels": ["primary-reasoning", "primary-coding", "fast-default", "inherit"],
+      "tierDefaults": {
+        "reasoning-heavy": "primary-reasoning",
+        "primary-worker": "primary-coding",
+        "fast-research": "fast-default",
+        "fast-worker": "fast-default"
+      }
+    },
+    "hermes": {
+      "label": "Hermes Agent (Nous Research delegation profiles)",
+      "supportedModels": ["reasoning", "coding", "fast", "inherit"],
+      "tierDefaults": {
+        "reasoning-heavy": "reasoning",
+        "primary-worker": "coding",
+        "fast-research": "fast",
+        "fast-worker": "fast"
+      }
+    }
+  }
+}

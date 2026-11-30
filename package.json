@@ -1,0 +1,36 @@
+{
+  "name": "agentic-kit",
+  "version": "1.0.0",
+  "description": "Topic-to-Agentic-Framework builder and cross-harness workflow toolkit for Antigravity, Claude Code, Codex CLI, OpenClaw, and Hermes.",
+  "type": "module",
+  "bin": {
+    "agentic-kit": "./bin/agentic-kit.mjs",
+    "akit": "./bin/agentic-kit.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "node --test test/*.test.ts",
+    "doctor": "node ./bin/agentic-kit.mjs doctor",
+    "sync": "node ./bin/agentic-kit.mjs sync"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  },
+  "keywords": [
+    "agentic",
+    "agentic-framework",
+    "ai-agents",
+    "workflow-builder",
+    "claude-code",
+    "antigravity",
+    "codex",
+    "openclaw",
+    "hermes",
+    "skills"
+  ]
+}

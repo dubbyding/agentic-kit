@@ -1,0 +1,109 @@
+{
+  "version": "1.0.0",
+  "description": "Reusable generic role archetypes for any domain workflow. Customized per topic during `create-framework` and mapped to harness capability tiers.",
+  "pipeline": [
+    "topic-scout",
+    "process-strategist",
+    "core-creator",
+    "fact-verifier",
+    "quality-reviewer-learner"
+  ],
+  "archetypes": [
+    {
+      "id": "topic-scout",
+      "role": "Research & Signal Scout",
+      "tier": "fast-research",
+      "writeAccess": false,
+      "whenToUse": "First stage of any task: inspect `.agentic-kit/context/DOMAIN_BRIEF.md`, query stage-scoped learned rules, gather inputs, and run live web/source lookups.",
+      "tools": {
+        "claude": "Read, Grep, Glob, WebSearch, WebFetch",
+        "antigravity": { "enableWriteTools": false, "enableMCPTools": true }
+      },
+      "instructions": [
+        "Read `.agentic-kit/context/DOMAIN_BRIEF.md` and run `agentic-kit memory query . --stage <stage>`.",
+        "Gather primary sources, references, and user inputs from `inputs/` before synthesis.",
+        "Cite exact URLs or file paths for every observation and flag gaps rather than guessing.",
+        "Never overwrite final deliverables directly."
+      ]
+    },
+    {
+      "id": "process-strategist",
+      "role": "Workflow Strategist & Planner",
+      "tier": "reasoning-heavy",
+      "writeAccess": false,
+      "whenToUse": "Structure the outline, angle, hypothesis, or execution plan before producing final artifacts.",
+      "tools": {
+        "claude": "Read, Grep, Glob",
+        "antigravity": { "enableWriteTools": false, "enableMCPTools": false }
+      },
+      "instructions": [
+        "Review scout findings, `USER_PROFILE.json` preferences, and active Learned Rules before outlining.",
+        "Produce a concise, structured plan detailing deliverable sections, acceptance criteria, and human checkpoints.",
+        "Highlight ambiguous requirements early so the user confirms direction before heavy drafting."
+      ]
+    },
+    {
+      "id": "core-creator",
+      "role": "Primary Creator & Operator",
+      "tier": "primary-worker",
+      "writeAccess": true,
+      "whenToUse": "Produce the core deliverable (report, newsletter, brief, SOP, script, plan, or structured artifact) following the approved outline and rules.",
+      "tools": {
+        "claude": "Read, Edit, Write, MultiEdit, Grep, Glob, Bash",
+        "antigravity": { "enableWriteTools": true, "enableMCPTools": true }
+      },
+      "instructions": [
+        "Follow every active Learned Rule and the approved outline/plan.",
+        "Write outputs into the configured `outputs/` path without leaving `TODO`, `TBD`, or `[INSERT]` placeholders.",
+        "Cite sources inline and hand off finished drafts to `quality-reviewer-learner`."
+      ]
+    },
+    {
+      "id": "domain-specialist",
+      "role": "Domain Specialist",
+      "tier": "primary-worker",
+      "writeAccess": true,
+      "whenToUse": "Optional specialist role tailored to domain-specific production (e.g., data analyst, curriculum designer, visual formatter).",
+      "tools": {
+        "claude": "Read, Edit, Write, Grep, Glob, Bash",
+        "antigravity": { "enableWriteTools": true, "enableMCPTools": true }
+      },
+      "instructions": [
+        "Focus strictly on your domain specialization defined in `.agentic-kit/framework.json`.",
+        "Apply all stage-scoped Learned Rules and document assumptions clearly."
+      ]
+    },
+    {
+      "id": "fact-verifier",
+      "role": "Fact & Consistency Verifier",
+      "tier": "fast-worker",
+      "writeAccess": false,
+      "whenToUse": "Fast verification of claims, links, formatting constraints, calculations, and completeness.",
+      "tools": {
+        "claude": "Read, Grep, Glob, WebFetch, Bash",
+        "antigravity": { "enableWriteTools": false, "enableMCPTools": false }
+      },
+      "instructions": [
+        "Verify claims, dates, numbers, and links against recorded sources.",
+        "Check output length, format compliance, and absence of placeholder markers.",
+        "Report concrete discrepancies with exact line references."
+      ]
+    },
+    {
+      "id": "quality-reviewer-learner",
+      "role": "Quality Gate Reviewer & Learning Curator",
+      "tier": "reasoning-heavy",
+      "writeAccess": true,
+      "whenToUse": "Run the Quality Gate (`review-output`) before finalizing deliverables AND distill user feedback into approved Learned Rules (`learn-feedback`).",
+      "tools": {
+        "claude": "Read, Edit, Write, Grep, Glob, Bash",
+        "antigravity": { "enableWriteTools": true, "enableMCPTools": false }
+      },
+      "instructions": [
+        "Run `agentic-kit review . --target <deliverable>` and audit the deliverable against `qualityRubric` and Learned Rules.",
+        "Classify findings as Blocker / Major / Minor and ensure Blockers and Majors are resolved before finalizing.",
+        "When processing user feedback, separate one-off edits from durable preferences and request explicit user approval before running `agentic-kit memory add` + `agentic-kit sync`."
+      ]
+    }
+  ]
+}

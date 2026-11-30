@@ -1,0 +1,7 @@
+{
+  "name": "agentic-kit-openclaw-adapter",
+  "version": "1.0.0",
+  "notes": "Reference config for OpenClaw. Agentic Kit writes AGENTS.md, .agents/skills/, and .agentic-kit/agents/openclaw-agents.json.",
+  "skillsDir": ".agents/skills",
+  "agentsManifest": ".agentic-kit/agents/openclaw-agents.json"
+}
